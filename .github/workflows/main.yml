@@ -1,0 +1,142 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Build Windows Installer & Portable EXE
+    runs-on: windows-latest
+
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: false
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Verify project files
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "package.json")) {
+            Write-Error "package.json not found in repository root."
+            exit 1
+          }
+
+          # Verify or inject package.json required Electron metadata
+          node -e '
+            const fs = require("fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            if (!pkg.version || pkg.version === "0.0.0") pkg.version = "1.0.0";
+            if (!pkg.name || pkg.name === "react-example") pkg.name = "vendor-reconciliation-engine";
+            if (!pkg.main) pkg.main = "electron/main.cjs";
+            if (!pkg.author) pkg.author = "Rabi Jha";
+            if (!pkg.description) pkg.description = "Vendor Reconciliation Engine Ai.1";
+            fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2));
+          '
+
+          # Fallback: create electron/main.cjs if missing
+          if (-not (Test-Path "electron/main.cjs")) {
+            node -e '
+              const fs = require("fs");
+              if (!fs.existsSync("electron")) fs.mkdirSync("electron", { recursive: true });
+              const content = `const { app, BrowserWindow, shell } = require("electron");
+              const path = require("path");
+              function createWindow() {
+                const win = new BrowserWindow({
+                  width: 1440,
+                  height: 900,
+                  title: "Vendor Reconciliation Engine Ai.1",
+                  autoHideMenuBar: true,
+                  webPreferences: { nodeIntegration: false, contextIsolation: true }
+                });
+                win.maximize();
+                win.loadFile(path.join(__dirname, "..", "dist", "index.html"));
+                win.webContents.setWindowOpenHandler(({ url }) => {
+                  if (url.startsWith("http")) shell.openExternal(url);
+                  return { action: "deny" };
+                });
+              }
+              app.whenReady().then(createWindow);
+              app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });`;
+              fs.writeFileSync("electron/main.cjs", content.trim(), "utf8");
+            '
+          }
+
+          # Fallback: create electron-builder.json if missing
+          if (-not (Test-Path "electron-builder.json")) {
+            node -e '
+              const fs = require("fs");
+              const cfg = {
+                appId: "com.utkarshindia.vendorreconciliation",
+                productName: "Vendor Reconciliation Engine",
+                asar: true,
+                directories: { output: "release" },
+                files: ["dist/**/*", "electron/**/*", "package.json"],
+                win: {
+                  target: [
+                    { target: "nsis", arch: ["x64"] },
+                    { target: "portable", arch: ["x64"] }
+                  ]
+                },
+                nsis: {
+                  oneClick: false,
+                  allowToChangeInstallationDirectory: true,
+                  createDesktopShortcut: true,
+                  createStartMenuShortcut: true,
+                  artifactName: "Vendor-Reconciliation-Engine-Setup-${version}.exe"
+                },
+                portable: {
+                  artifactName: "Vendor-Reconciliation-Engine-Portable-${version}.exe"
+                }
+              };
+              fs.writeFileSync("electron-builder.json", JSON.stringify(cfg, null, 2));
+            '
+          }
+
+          Write-Host "Project configuration verified successfully."
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+
+      - name: Install Electron & Electron Builder
+        run: npm install --no-save --no-audit --no-fund electron@^35.0.0 electron-builder@^26.0.12
+
+      - name: Build React application (Vite)
+        run: npx vite build --base=./
+
+      - name: Build Windows Installer (NSIS) and Portable EXE
+        run: npx electron-builder --win --x64 --config electron-builder.json --publish never
+
+      - name: Verify generated Windows executables
+        shell: pwsh
+        run: |
+          $exes = Get-ChildItem -Path "release" -Filter "*.exe"
+          if ($exes.Count -eq 0) {
+            Write-Error "No .exe files were found in release directory!"
+            exit 1
+          }
+          $exes | ForEach-Object {
+            Write-Host "Success: $($_.Name) ($([math]::Round($_.Length / 1MB, 2)) MB)"
+          }
+
+      - name: Upload Windows EXE artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Vendor-Reconciliation-Engine-Windows
+          path: |
+            release/*.exe
+          if-no-files-found: error
+          retention-days: 30
