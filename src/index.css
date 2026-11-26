@@ -1,0 +1,185 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --accent: #007aff;
+  --accent-hover: #0062d6;
+  --accent-soft: rgba(0, 122, 255, 0.12);
+  --accent-ring: rgba(0, 122, 255, 0.28);
+  --accent-secondary: #5856d6;
+
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    overflow-x: hidden;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  svg {
+    shape-rendering: geometricPrecision;
+  }
+}
+
+/* macOS / iOS subtle atmospheric wallpaper canvas (60% neutral canvas) */
+.ios-wallpaper {
+  background-color: #eef2f8;
+  background-image:
+    radial-gradient(at 12% 8%, rgba(147, 197, 253, 0.34) 0px, transparent 48%),
+    radial-gradient(at 88% 12%, rgba(196, 181, 253, 0.26) 0px, transparent 44%),
+    radial-gradient(at 52% 94%, rgba(167, 243, 208, 0.22) 0px, transparent 46%);
+}
+
+.dark .ios-wallpaper {
+  background-color: #0b0f18;
+  background-image:
+    radial-gradient(at 14% 10%, rgba(37, 99, 235, 0.16) 0px, transparent 46%),
+    radial-gradient(at 86% 14%, rgba(99, 102, 241, 0.14) 0px, transparent 42%),
+    radial-gradient(at 50% 96%, rgba(16, 185, 129, 0.1) 0px, transparent 44%);
+}
+
+/* Frosted glass structural surfaces (30% structural surfaces) */
+.glass-sidebar {
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border-right: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.dark .glass-sidebar {
+  background: rgba(15, 23, 42, 0.66);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-bar {
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.dark .glass-bar {
+  background: rgba(15, 23, 42, 0.74);
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 12px 32px -12px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.dark .glass-panel {
+  background: rgba(22, 30, 46, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.24),
+    0 14px 36px -14px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.06);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease;
+}
+
+.glass-card:hover {
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 8px 22px -8px rgba(15, 23, 42, 0.1);
+}
+
+.dark .glass-card {
+  background: rgba(30, 41, 59, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 2px 12px -4px rgba(0, 0, 0, 0.35);
+}
+
+.dark .glass-card:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 10px 26px -8px rgba(0, 0, 0, 0.5);
+}
+
+.glass-sheet {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 24px 64px -16px rgba(15, 23, 42, 0.24);
+}
+
+.dark .glass-sheet {
+  background: rgba(17, 24, 39, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.72);
+}
+
+/* Safe area helpers for iOS notch / home indicator */
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 0.35rem);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Subtle macOS scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.28);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
